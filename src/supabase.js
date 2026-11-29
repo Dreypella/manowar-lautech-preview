@@ -40,11 +40,15 @@ export async function getDoc(ref){
   const {data,error}=await supabase.from("profiles").select("*").eq("id",ref.id).maybeSingle();
   if(error)throw error;
   let profile=data?{uid:data.id,name:data.name,email:data.email,matricNumber:data.matric_number,level:data.level,role:data.role,status:data.status,applicationStatus:data.application_status,department:data.department}:null;
-  if(profile){
+  if(profile?.role==="member"){
+   // Applicant accounts must never query the restricted membership register.
+   // Members can read only their own row under the membership_records RLS policy.
    const {data:membership,error:membershipError}=await supabase.from("membership_records").select("membership_number,issued_at,verification_token,expires_at,regime_name,membership_year").eq("member_uid",ref.id).maybeSingle();
    if(membershipError)throw membershipError;
    if(membership)profile={...profile,membershipNumber:membership.membership_number,membershipIssuedAt:membership.issued_at,verificationToken:membership.verification_token,membershipExpiresAt:membership.expires_at,membershipRegimeName:membership.regime_name,membershipYear:membership.membership_year};
-   if(profile.role==="member"){const {data:currentRegime,error:regimeError}=await supabase.from("unit_regimes").select("regime_name").eq("status","active").maybeSingle();if(regimeError)throw regimeError;if(currentRegime)profile.currentRegimeName=currentRegime.regime_name;}
+   const {data:currentRegime,error:regimeError}=await supabase.from("unit_regimes").select("regime_name").eq("status","active").maybeSingle();
+   if(regimeError)throw regimeError;
+   if(currentRegime)profile.currentRegimeName=currentRegime.regime_name;
   }
   return {exists:()=>!!profile,data:()=>profile,id:ref.id};
  }
