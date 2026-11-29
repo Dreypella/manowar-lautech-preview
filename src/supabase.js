@@ -89,9 +89,33 @@ export async function signInWithEmailAndPassword(_auth,email,password){
  if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
  const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;return {user:{...data.user,uid:data.user.id}};
 }
+function friendlySignupError(error){
+ const message=String(error?.message||"").toLowerCase();
+ const details=String(error?.details||"").toLowerCase();
+ const constraint=String(error?.constraint||"").toLowerCase();
+ const code=String(error?.code||"").toLowerCase();
+ if(constraint.includes("matric")||message.includes("profiles_matric_number_unique_idx")||details.includes("profiles_matric_number_unique_idx")||message.includes("matric_number")&&(code==="23505"||message.includes("duplicate key"))){
+  return new Error("This matriculation number is already registered. Please check the number and use your own correct matriculation number. If you already created an account with it, sign in instead.");
+ }
+ if(code==="user_already_exists"||message.includes("already registered")||message.includes("user already registered")||message.includes("email address is already")){
+  return new Error("An account with this email address already exists. Please sign in or use the password reset option.");
+ }
+ if(code==="23505"||message.includes("duplicate key")||message.includes("unique constraint")){
+  return new Error("Some of the details you entered have already been used for another account. Please check your email address and matriculation number.");
+ }
+ if(message.includes("invalid email"))return new Error("Please enter a valid email address.");
+ if(message.includes("password"))return new Error("Please use a valid password with at least 8 characters.");
+ return new Error("We could not create your account. Please check your details and internet connection, then try again. If the problem continues, contact the Unit administrator.");
+}
 export async function createUserWithEmailAndPassword(_auth,email,password,name,details={}){
  if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
- const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name||"",matric_number:String(details.matricNumber||"").trim().toUpperCase(),level:String(details.level||"")}}});if(error)throw error;return {user:{...data.user,uid:data.user.id},session:data.session};
+ let result;
+ try{
+  result=await supabase.auth.signUp({email,password,options:{data:{full_name:name||"",matric_number:String(details.matricNumber||"").trim().toUpperCase(),level:String(details.level||"")}}});
+ }catch(error){throw friendlySignupError(error)}
+ const {data,error}=result;
+ if(error)throw friendlySignupError(error);
+ return {user:{...data.user,uid:data.user.id},session:data.session};
 }
 export async function syncApplicantMetadata(user){
  const metadata=user?.user_metadata||{};
