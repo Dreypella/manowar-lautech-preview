@@ -1,0 +1,20 @@
+{
+  "name": "manowar-lautech-unit-portal",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "check": "node --check src/main.js && node --check src/supabase.js && node --check src/services/identity.js && node --check src/services/documents.js && node --check src/services/letterAssistant.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}
