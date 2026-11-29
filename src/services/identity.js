@@ -1,0 +1,4 @@
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export function nextBatchLetter(index){if(!Number.isInteger(index)||index<1)throw new Error("Batch index must be a positive integer.");let n=index,out="";while(n>0){n--;out=alphabet[n%26]+out;n=Math.floor(n/26)}return out}
+export function formatMembershipNumber(year,sequence,batchLetter){if(!/^\d{4}$/.test(String(year)))throw new Error("Year must contain four digits.");if(!Number.isInteger(sequence)||sequence<1||sequence>999)throw new Error("Sequence must be between 001 and 999.");if(!/^[A-Z]{1,2}$/.test(batchLetter)||batchLetter.split("").some(c=>!alphabet.includes(c)))throw new Error("Invalid recruitment batch letter.");return `MOW/LC/${year}/${String(sequence).padStart(3,"0")}${batchLetter}`}
+export function parseMembershipNumber(value){const m=/^MOW\/LC\/(\d{4})\/(\d{3})([A-Z]{1,2})$/.exec(String(value||""));return m?{year:Number(m[1]),sequence:Number(m[2]),batch:m[3]}:null}
