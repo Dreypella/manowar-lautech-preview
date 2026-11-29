@@ -82,9 +82,11 @@ export async function onAuthStateChanged(_auth,callback){
  return ()=>listener.subscription.unsubscribe();
 }
 export async function signInWithEmailAndPassword(_auth,email,password){
+ if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
  const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;return {user:{...data.user,uid:data.user.id}};
 }
 export async function createUserWithEmailAndPassword(_auth,email,password,name,details={}){
+ if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name||"",matric_number:String(details.matricNumber||"").trim().toUpperCase(),level:String(details.level||"")}}});if(error)throw error;return {user:{...data.user,uid:data.user.id},session:data.session};
 }
 export async function syncApplicantMetadata(user){
@@ -98,13 +100,15 @@ export async function syncApplicantMetadata(user){
  if(error)throw error;
 }
 export async function sendPasswordResetEmail(_auth,email){
+ if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/?recover=1"});if(error)throw error;
 }
 export async function updatePassword(newPassword){
+ if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
  if(typeof newPassword!=="string"||newPassword.length<8)throw new Error("Use a password with at least 8 characters.");
  const {data,error}=await supabase.auth.updateUser({password:newPassword});if(error)throw error;return data.user;
 }
-export async function signOut(_auth){const {error}=await supabase.auth.signOut();if(error)throw error;}
+export async function signOut(_auth){if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");const {error}=await supabase.auth.signOut();if(error)throw error;}
 export async function updateProfile(user,profile){
  if(!supabase.auth.getSession) return;
  const {data}=await supabase.auth.getSession();
