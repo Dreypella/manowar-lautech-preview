@@ -89,3 +89,73 @@ footer{padding-top:48px}footer .footgrid>div{min-width:0}footer .footgrid a{disp
 @media print{body{background:#fff}.topline,.header,footer,.portal-side,.portal-title,.membership-card-actions{display:none!important}.portal-layout{display:block;padding:0}.membership-card{box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
 .membership-crest{width:48px;height:48px;object-fit:contain;border-radius:50%;background:#fff;padding:4px;flex:0 0 auto}
+
+
+/* Responsive layout refinements: phone, tablet and desktop */
+html,body,#app{max-width:100%;overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%}
+.portal-layout{grid-template-columns:minmax(220px,270px) minmax(0,1fr);align-items:start}
+.portal-side{min-width:0;max-height:calc(100vh - 125px);overflow-y:auto;overscroll-behavior:contain}
+.portal-side nav a{display:block;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.side-nav-heading{margin:24px 0 8px;padding-top:17px;border-top:1px solid var(--line);font-size:9px;font-weight:800;letter-spacing:1.6px;color:var(--muted)}
+.portal-side .side-public-nav{margin-top:8px}
+.portal-content,.portal-content>*{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto}
+@media(max-width:1050px){
+ .navrow{gap:14px}.brand{min-width:0}.mainnav{flex-wrap:wrap;justify-content:center}
+ .portal-layout{grid-template-columns:230px minmax(0,1fr);gap:18px}
+ .portal-side{top:90px}
+ .home-hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:28px}
+ .home-crest-panel{min-height:340px}
+}
+@media(max-width:820px){
+ .navrow{display:flex;flex-wrap:wrap;min-height:70px;height:auto;padding-top:10px;padding-bottom:10px}
+ .mainnav{display:none;position:absolute;top:100%;left:14px;right:14px;width:auto;z-index:20;background:#fff;padding:16px;border:1px solid var(--line);box-shadow:0 12px 28px #071b4920;flex-direction:column;align-items:stretch;gap:4px}
+ .mainnav.open{display:flex}
+ .mainnav a{font-size:13px;padding:9px}
+ .navright{margin-left:auto}
+ .portal-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .portal-side{position:relative;top:auto;max-height:none;overflow:visible}
+ .portal-side nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-side .side-public-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal-content{width:100%}
+ .home-hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+ .home-crest-panel{min-height:300px}
+ .home-intro-grid{grid-template-columns:1fr;gap:25px}
+ .home-section-heading{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:560px){
+ .wrap{width:calc(100% - 28px)}
+ .topinner{height:30px}
+ .brand{gap:8px}
+ .crest-image{width:40px;height:40px}
+ .brand b{font-size:10px;letter-spacing:.5px}
+ .brand small{font-size:8px;letter-spacing:1.4px}
+ .navright .btn{min-height:36px;padding:8px 9px;font-size:10px}
+ .portal-layout{padding-top:18px;padding-bottom:35px}
+ .portal-side{padding:16px}
+ .portal-side nav,.portal-side .side-public-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .portal-side nav a{padding:9px 8px;font-size:11px}
+ .portal-title h1{font-size:23px;overflow-wrap:anywhere}
+ .portal-title p{line-height:1.6}
+ .panel{padding:16px}
+ .stats,.workspace-grid,.form-grid{grid-template-columns:minmax(0,1fr)}
+ .field.full{grid-column:auto}
+ .table-wrap table{min-width:560px}
+ .membership-card-body{grid-template-columns:minmax(0,1fr)}
+ .home-hero-grid{min-height:0;padding-top:42px;padding-bottom:42px}
+ .home-hero h1{font-size:clamp(38px,12vw,52px);letter-spacing:-1.8px}
+ .home-crest-panel{min-height:260px}
+ .home-crest-frame{width:145px;height:145px}
+ .crest-orbit-one{width:230px}.crest-orbit-two{width:290px}
+ .home-hero-footer .wrap{gap:9px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;font-size:8px}
+ .home-services-section,.home-intro-section{padding-top:48px;padding-bottom:48px}
+ .home-service-grid{grid-template-columns:minmax(0,1fr)}
+ .home-principles-grid{grid-template-columns:minmax(0,1fr)}
+ .footgrid{grid-template-columns:minmax(0,1fr)}
+ .footgrid>div:first-child{grid-column:auto}
+}
+@media(min-width:821px){
+ .portal-side{position:sticky;top:100px}
+}
