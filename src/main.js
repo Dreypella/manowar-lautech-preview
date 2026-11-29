@@ -83,7 +83,7 @@ async function loadPublic(){if(!db)return;for(const [col,target,kind] of [["publ
 function renderPortal(){if(!user){renderPage("login");return}if(!profile){shell(`<main class="wrap section"><div class="panel"><h2>Preparing your secure workspace…</h2><p>Your account profile is being checked.</p></div></main>`);return}if(isOfficer()){renderOfficer();return}renderMember();}
 function renderMember(){if(profile.role==="member"&&!["Active","Alumni"].includes(profile.status)){shell(`${hero("MEMBER ACCOUNT RESTRICTED","Access is currently restricted","Your current membership status is "+esc(profile.status)+". Contact the Adjutant General for assistance.")}<section class="wrap section narrow"><div class="panel"><p>Your account remains recorded in the Unit register. Restricted access does not delete your membership history.</p>${btn("Sign out","logout","btn ghost")}</div></section>`);return}
 const applicant=profile.role==="applicant";
-const applicantModules=["overview","application","my-notices","my-profile"];
+const applicantModules=["overview","application","apply-form","my-notices","my-profile"];
 const memberModules=["overview","application","apply-form","my-card","my-training","my-notices","my-welfare","my-profile"];
 if(!(applicant?applicantModules:memberModules).includes(active))active="overview";
 const nav=applicant?[["Overview","overview"],["My application","application"],["Recruitment & Unit updates","my-notices"],["My profile","my-profile"]]:[["My overview","overview"],["My application","application"],["My membership card","my-card"],["Training & attendance","my-training"],["Notices","my-notices"],["Welfare request","my-welfare"],["My profile","my-profile"]];
