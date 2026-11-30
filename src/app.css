@@ -159,3 +159,7 @@ input,select,textarea,button{max-width:100%}
 @media(min-width:821px){
  .portal-side{position:sticky;top:100px}
 }
+
+/* Applicant sidebar: keep all applicant destinations and sign-out together. */
+.portal-side nav .sidebar-signout{margin-top:10px;padding-top:13px;border-top:1px solid var(--mow-border);color:#a3262d;font-weight:800}
+.portal-side nav .sidebar-signout:hover{background:#fff0f0;color:#8f1d24}
