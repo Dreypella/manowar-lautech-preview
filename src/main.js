@@ -75,7 +75,7 @@ faq:()=>`${hero("HELP CENTRE","Frequently asked questions","General information 
 contact:()=>`${hero("GET IN TOUCH","Contact the LAUTECH Unit","Send an enquiry. The appropriate authorised officer will review and route it.")}<section class="wrap section narrow"><form id="contactForm" class="panel form-grid"><h2>General enquiry</h2>${field("Full name","name","text","Your name",true)}${field("Email address","email","email","you@example.com",true)}<label class="field"><span>Enquiry category</span><select name="category"><option>General enquiry</option><option>Recruitment</option><option>Events</option><option>Volunteer programme</option><option>Membership</option><option>Other</option></select></label>${field("Subject","subject","text","Subject",true)}<label class="field full"><span>Message</span><textarea name="message" rows="5" required></textarea></label><button class="btn">Send enquiry</button><small class="muted">Do not submit confidential, medical or emergency information through this public form.</small></form><form id="publicTrackingForm" class="panel form-grid" style="margin-top:20px"><h2>Track an enquiry or volunteer submission</h2>${field("Submission reference","reference","text","MOW-ENQ-YYYY-XXXXXXXX",true)}${field("Private tracking token","token","text","Token from your confirmation",true)}<button class="btn ghost">Check submission status</button><div id="publicTrackingResult"></div></form></section>`,
 login:()=>`${hero("SECURE ACCESS","Portal sign in","Access the applicant, member or authorised officer workspace.")}<section class="wrap section narrow"><form id="loginForm" class="panel form-grid"><h2>Sign in</h2>${field("Email address","email","email","you@example.com",true)}${field("Password","password","password","Your password",true)}<button class="btn" type="submit">Sign in securely</button><p id="loginFeedback" class="form-feedback" role="status" aria-live="polite"></p><a data-page="signup">Create an applicant account</a><a data-page="forgot">Forgot password?</a><small class="muted">Officer roles are assigned through authorised appointment and approval. They cannot be selected during public registration.</small></form></section>`,
 signup:()=>`${hero("APPLICANT ACCESS","Create an applicant account","Create an account to prepare and track a recruitment application when an intake is open.")}<section class="wrap section narrow"><form id="signupForm" class="panel form-grid"><h2>Applicant registration</h2>${field("Full name","name","text","Your full name",true)}${field("Email address","email","email","you@example.com",true)}${field("Password","password","password","At least 8 characters",true)}${field("Matriculation number","matric","text","LAUTECH matric number",true)}<label class="field"><span>Study level</span><select name="level" required><option value="">Select level</option><option>100</option><option>200</option><option>300</option><option>400</option><option>500</option><option>Other</option></select><small class="muted">Students in 400 level and above may create an account but are not eligible to apply for recruitment.</small></label><button class="btn" type="submit">Create applicant account</button><p id="signupFeedback" class="form-feedback" role="status" aria-live="polite"></p><small class="muted">Creating an account does not mean an application has been submitted or accepted.</small></form></section>`,
-email-verified:()=>`${hero("EMAIL VERIFIED","Your email has been verified successfully","Your applicant account email is confirmed. You can now sign in to continue.")}<section class="wrap section narrow"><div class="panel"><h2>Email verification complete</h2><p>Your email address has been confirmed. Sign in using the email address and password you registered with.</p><a class="btn" data-page="login">Go to sign in</a></div></section>`,
+"email-verified":()=>`${hero("EMAIL VERIFIED","Your email has been verified successfully","Your applicant account email is confirmed. You can now sign in to continue.")}<section class="wrap section narrow"><div class="panel"><h2>Email verification complete</h2><p>Your email address has been confirmed. Sign in using the email address and password you registered with.</p><a class="btn" data-page="login">Go to sign in</a></div></section>`,
 forgot:()=>`${hero("ACCOUNT HELP","Reset your password","Request a password reset link for your registered email address.")}<section class="wrap section narrow"><form id="resetForm" class="panel form-grid"><h2>Password reset</h2>${field("Email address","email","email","you@example.com",true)}<button class="btn">Send reset link</button></form></section>`,
 recover:()=>`${hero("ACCOUNT RECOVERY","Choose a new password","Set a new password for your portal account. This secure form is available only through a valid recovery link.")}<section class="wrap section narrow"><form id="passwordUpdateForm" class="panel form-grid"><h2>Update password</h2>${field("New password","newPassword","password","At least 8 characters",true)}${field("Confirm new password","confirmPassword","password","Enter the same password again",true)}<button class="btn">Save new password</button></form></section>`
 };
@@ -292,7 +292,6 @@ async function init(){
  if(!supabaseConfigured){renderPage("home");notify("Portal preview mode: Supabase configuration is required for accounts and live records.");return}
  const recoveryRequested=params.get("recover")==="1";
  const emailVerified=params.get("email_verified")==="1";
- if(emailVerified){active="email-verified";renderPage("email-verified");}
  if(recoveryRequested){active="recover";renderPage("recover");}
  onAuthStateChanged(auth,async(u,event)=>{
   user=u;
@@ -308,6 +307,17 @@ async function init(){
  if(recoveryRequested){
   const {data:{session}}=await supabase.auth.getSession();
   if(!session){notify("The password recovery link is invalid or has expired.");renderPage("login");}
+  return;
+ }
+ if(emailVerified){
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session?.user?.email_confirmed_at){
+   active="email-verified";
+   renderPage("email-verified");
+  }else{
+   renderPage("login");
+   notify("Email confirmation could not be completed. Please open the confirmation link from your email again.");
+  }
   return;
  }
  renderPage("home");
