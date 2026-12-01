@@ -111,7 +111,7 @@ export async function createUserWithEmailAndPassword(_auth,email,password,name,d
  if(!supabase)throw new Error("Account services are not configured for this website. Please contact the Unit administrator.");
  let result;
  try{
-  result=await supabase.auth.signUp({email,password,options:{emailRedirectTo:`${location.origin}/?email_verified=1`,data:{full_name:name||"",matric_number:String(details.matricNumber||"").trim().toUpperCase(),level:String(details.level||"")}}});
+  result=await supabase.auth.signUp({email,password,options:{emailRedirectTo:`${new URL(import.meta.env.BASE_URL,location.origin).toString()}?email_verified=1`,data:{full_name:name||"",matric_number:String(details.matricNumber||"").trim().toUpperCase(),level:String(details.level||"")}}});
  }catch(error){throw friendlySignupError(error)}
  const {data,error}=result;
  if(error)throw friendlySignupError(error);
