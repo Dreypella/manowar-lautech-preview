@@ -35,6 +35,7 @@ Automated coverage currently includes:
 - Recruitment batch suffix generation and permanent membership-number formatting/parsing
 - Recruitment eligibility boundaries for 100, 200 and 300 level, with 400 level and above blocked
 - Official letter drafting identity and safeguards against invented facts or false approval claims
+- Meeting attendance and quorum reporting, including missing and invalid figures (reported figures are not constitutional certification)
 
 ## Security boundaries
 
