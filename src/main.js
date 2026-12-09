@@ -144,15 +144,16 @@ async function loadOfficerAppointments(){const select=$("#appointmentCandidate")
 async function loadRegimes(){const el=$("#regimeRows");if(!el||!supabase)return;const {data,error}=await supabase.from("unit_regimes").select("*").order("created_at",{ascending:false});if(error){el.textContent="Regime register unavailable. Apply supabase/schema.sql.";return}el.innerHTML=(data||[]).map(x=>{let action="";if(x.status==="proposed"&&x.created_by!==user.uid)action="<button data-action=approve-regime data-regime-id="+x.id+">Jointly approve regime</button>";if(x.status==="active"&&x.handover_status==="not_started")action="<button data-action=submit-regime-handover data-regime-id="+x.id+">Submit formal handover</button>";if(x.status==="active"&&x.handover_status==="submitted"&&x.handover_submitted_by!==user.uid)action="<button data-action=approve-regime-handover data-regime-id="+x.id+">Approve handover</button>";if(x.status==="active"&&x.handover_status==="submitted"&&x.handover_submitted_by===user.uid)action="<span>Handover awaiting approval by the other command office</span>";if(x.status==="active"&&x.handover_status==="approved")action="<button data-action=archive-regime data-regime-id="+x.id+">Archive after approved handover</button>";return "<article class=notice><b>"+esc(x.regime_name)+"</b> · "+esc(x.status)+" · "+esc(x.start_date||"")+" – "+esc(x.end_date||"Ongoing")+"<p>Leader: "+esc(x.regime_leader||"Not recorded")+" · Motto: "+esc(x.motto||"—")+" · Theme: "+esc(x.theme||"—")+"</p><p>"+esc(x.handover_notes||"")+"</p><p>Handover: "+esc(x.handover_status||"not_started")+(x.handover_report?"<br>"+esc(x.handover_report):"")+"</p><small>Regime ID: "+esc(x.id)+"</small> "+action+"</article>"}).join("")||"No regimes recorded yet.";}
 async function loadRecruitment(){
  if(!supabase)return;
- const [batches,people,members,regime,applications]=await Promise.all([
+ const [batches,people,members,regime]=await Promise.all([
   supabase.from("recruitment_batches").select("*").order("created_at",{ascending:false}),
   supabase.from("profiles").select("id,name,email,status,application_status,role").eq("role","applicant").in("application_status",["Submitted","Under review","Accepted"]),
   supabase.from("membership_records").select("membership_number,member_uid,issued_at").order("issued_at",{ascending:false}),
-  supabase.from("unit_regimes").select("id,regime_name").eq("status","active").maybeSingle(),
-  supabase.rpc("list_applicant_applications")
+  supabase.from("unit_regimes").select("id,regime_name").eq("status","active").maybeSingle()
  ]);
- const error=batches.error||people.error||members.error||regime.error||applications.error;
- if(error){console.error(error);notify("Recruitment register unavailable. Check permissions and apply the latest Supabase migration.");return}
+ const coreError=batches.error||people.error||members.error||regime.error;
+ if(coreError){console.error(coreError);notify("Recruitment administration data is unavailable. Check the officer permissions and Supabase policies.");return}
+ const applications=await supabase.rpc("list_applicant_applications");
+ if(applications.error)console.error("Applicant application details unavailable:",applications.error);
  const rows=$("#recruitmentRows"),apps=$("#applicantRows"),mr=$("#membershipRows");
  const activeRegime=$("#activeRegimeSelect"),batchChoice=$("#membershipBatchChoice"),applicantChoice=$("#acceptedApplicantChoice");
  if(activeRegime)activeRegime.innerHTML=regime.data?'<option value="'+esc(regime.data.id)+'">'+esc(regime.data.regime_name)+'</option>':'<option value="">No active regime — approve a regime first</option>';
@@ -161,7 +162,7 @@ async function loadRecruitment(){
  const accepted=(people.data||[]).filter(x=>x.application_status==="Accepted"&&x.status==="Accepted");
  if(applicantChoice)applicantChoice.innerHTML='<option value="">Select an accepted applicant</option>'+accepted.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||x.email)+' · '+esc(x.email)+'</option>').join("");
  if(rows)rows.innerHTML=(batches.data||[]).map(x=>"<p><b>"+esc(x.batch_letter)+"</b> · "+esc(x.batch_name)+" · Regime ID "+esc(x.regime_id)+" · Batch ID "+esc(x.id)+"</p>").join("")||"No recruitment batches created yet.";
- if(apps)apps.innerHTML=(applications.data||[]).map(x=>{
+ if(apps)apps.innerHTML=applications.error?'<div class="notice"><b>Application details are currently unavailable.</b><p>The applicant-detail listing service or its database permissions are not configured correctly. Batch and membership registers remain available; application decisions are not enabled until the protected listing service is restored.</p></div>':(applications.data||[]).map(x=>{
   const p=x.application_payload||{},docs=Array.isArray(x.documents)?x.documents:[];
   const actions=(x.application_status==="Submitted"||x.application_status==="Under review")
    ?(x.application_status==="Submitted"?'<button class="btn small ghost" data-action="review-applicant" data-applicant-id="'+esc(x.applicant_uid)+'">Mark under review</button> ':"")+'<button class="btn small" data-action="approve-applicant" data-applicant-id="'+esc(x.applicant_uid)+'">Accept applicant</button>'
