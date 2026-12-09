@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import "./app.css";
 import {auth,db,storage,supabaseConfigured,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,updatePassword,signOut,updateProfile,collection,addDoc,getDocs,getDoc,doc,setDoc,updateDoc,query,where,orderBy,limit,serverTimestamp,createRecruitmentBatch,approveRegime,approveApplicant,archiveRegime,issueMembershipNumber,updateApplicantApplicationStatus,syncApplicantMetadata,supabase} from "./supabase.js";
 import {formatMembershipNumber,nextBatchLetter} from "./services/identity.js";
+import {recruitmentLevelEligible} from "./services/eligibility.js";
 import {buildLetterPrompt,generateLetterDraft} from "./services/letterAssistant.js";
 import {uploadDepartmentFile,listDepartmentFiles,downloadDepartmentFile} from "./services/documents.js";
 
@@ -27,7 +28,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const date=v=>v?.toDate?v.toDate().toLocaleString():v?new Date(v).toLocaleString():"—";
 const roleKey=()=>profile?.role||"";
 const department=()=>profile?.department||"";
-const recruitmentLevelEligible=value=>{const match=String(value??"").match(/\d+/);const level=match?Number(match[0]):NaN;return Number.isFinite(level)&&level>=100&&level<400;};
+
 // A workspace is granted only by an active, database-assigned office role and its matching department.
 const isOfficer=()=>{const role=roles[roleKey()];return !!role&&profile?.status==="Active"&&department()===role[2];};
 const canSee=(key)=>{if(!isOfficer())return false;const d=department();const map={overview:["adjutant-general","administration","operations","training","finance","store","protocol","intelligence","command"],correspondence:["adjutant-general","administration","command"],"public-submissions":["adjutant-general","command"],letters:["adjutant-general"],files:["adjutant-general","administration","operations","training","finance","store","protocol","intelligence","command"],personnel:["adjutant-general","command"],"recruitment-admin":["adjutant-general","command"],regimes:["adjutant-general","command"],meetings:["adjutant-general","administration"],training:["training","adjutant-general","command"],notifications:["adjutant-general","command"],operations:["operations","adjutant-general"],finance:["finance"],store:["store"],protocol:["protocol"],intelligence:["intelligence"],welfare:["adjutant-general"],publications:["protocol","adjutant-general","command"],reports:["adjutant-general"],settings:["adjutant-general","command"]};return (map[key]||[]).includes(d)||roleKey()==="commander_in_chief"&&["overview","reports"].includes(key)};
