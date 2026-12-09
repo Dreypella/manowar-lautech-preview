@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node --check src/main.js && node --check src/supabase.js && node --check src/services/identity.js && node --check src/services/documents.js && node --check src/services/letterAssistant.js",
+    "check": "node --check src/main.js && node --check src/supabase.js && node --check src/services/identity.js && node --check src/services/eligibility.js && node --check src/services/documents.js && node --check src/services/letterAssistant.js",
     "test": "node --test"
   },
   "dependencies": {
